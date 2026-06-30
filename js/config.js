@@ -200,10 +200,7 @@ function makeSVG(letter, color, extraStyle) {
   const svg = document.createElementNS(ns, "svg");
   svg.setAttribute("viewBox", "0 0 200 200");
   svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", `Letra ${letter.toUpperCase()}`);
-  const title = document.createElementNS(ns, "title");
-  title.textContent = `Letra ${letter.toUpperCase()}`;
-  svg.appendChild(title);
+  svg.setAttribute("aria-label", "Camada do glifo");
   if (extraStyle) svg.style.cssText = extraStyle;
   const g = document.createElementNS(ns, "g");
   g.setAttribute("fill", "none");

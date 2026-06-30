@@ -1,4 +1,5 @@
-import { cp, mkdir, rm } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -30,6 +31,43 @@ async function copyDirectory(relativePath) {
   await cp(src, dest, { recursive: true });
 }
 
+async function collectFiles(dir) {
+  const entries = await readdir(dir, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...(await collectFiles(full)));
+    } else {
+      files.push(full);
+    }
+  }
+  return files;
+}
+
+// Hash determinístico do conteúdo de tudo que foi parar em dist/, exceto o
+// próprio sw.js (que ainda contém o placeholder nesse momento). Usado para
+// versionar o cache do Service Worker a cada build, sem precisar de Vite.
+async function hashDistContents() {
+  const files = (await collectFiles(distDir))
+    .filter((f) => path.relative(distDir, f) !== "sw.js")
+    .sort();
+  const hash = createHash("sha256");
+  for (const file of files) {
+    hash.update(path.relative(distDir, file));
+    hash.update(await readFile(file));
+  }
+  return hash.digest("hex").slice(0, 10);
+}
+
+async function stampServiceWorker() {
+  const swPath = path.join(distDir, "sw.js");
+  const buildHash = await hashDistContents();
+  const contents = await readFile(swPath, "utf8");
+  await writeFile(swPath, contents.replaceAll("__BUILD_HASH__", buildHash));
+  return buildHash;
+}
+
 async function main() {
   await rm(distDir, { recursive: true, force: true });
   await mkdir(distDir, { recursive: true });
@@ -44,6 +82,9 @@ async function main() {
 
   await mkdir(path.join(distDir, "data"), { recursive: true });
   await copyFile(path.join("data", "dicionario.json"));
+
+  const buildHash = await stampServiceWorker();
+  console.log(`Service Worker versionado: gliffo-cache-${buildHash}`);
 
   console.log("dist pronto em", distDir);
 }

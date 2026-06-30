@@ -658,6 +658,7 @@ function decode() {
       found: fnd,
       foundPos: fndPos,
     });
+    announceAttemptResult(posResult, G.attempts.length);
 
     if (G.decoded.size === WN) {
       G.done = G.won = true;
@@ -749,7 +750,9 @@ function decode() {
     G.typed = [];
     G.cursor = nextCursor(0);
     G.keyUsed = false;
-    setFb("", "");
+    // Não limpa #fbmsg aqui: announceAttemptResult() acabou de anunciar o
+    // resultado da tentativa (aria-live) e calcWarns() no próximo input
+    // assume a mensagem a partir daí.
     G.selKey = null;
     document.getElementById("key-dot").classList.add("show");
     document.getElementById("lboxes").classList.remove("invalid");
@@ -783,6 +786,21 @@ function setFb(msg, type) {
   const el = document.getElementById("fbmsg");
   el.textContent = msg;
   el.className = "fbmsg " + (type || "");
+}
+
+// Resumo textual do resultado de uma tentativa (certas/encontradas/erradas),
+// anunciado via #fbmsg (aria-live="polite"). É o equivalente para leitor de
+// tela do que um jogador vidente lê pelas cores do flip — necessário porque
+// as camadas SVG do glifo usam aria-label genérico (não revelam a letra).
+function announceAttemptResult(posResult, attemptNumber) {
+  const correct = posResult.filter((r) => r === "correct").length;
+  const found = posResult.filter((r) => r === "found").length;
+  const miss = posResult.length - correct - found;
+  const parts = [];
+  if (correct) parts.push(`${correct} certa${correct > 1 ? "s" : ""}`);
+  if (found) parts.push(`${found} encontrada${found > 1 ? "s" : ""}`);
+  if (miss) parts.push(`${miss} errada${miss > 1 ? "s" : ""}`);
+  setFb(`Tentativa ${attemptNumber}: ${parts.join(", ")}.`, "");
 }
 
 // ═══════════════════════════════════════════════
@@ -869,15 +887,16 @@ function handleOverlayKeydown(e, id) {
 // Focus-trap helpers for modals
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-let _modalTrapHandler = null;
-let _modalPrevFocus = null;
+// Handler e foco-anterior são guardados por modal (não em uma única variável
+// global) para que abrir um modal sobre outro não vaze o listener do primeiro.
+const _modalTraps = new WeakMap();
 function _installTrap(modal) {
-  _modalPrevFocus = document.activeElement;
+  const prevFocus = document.activeElement;
   const getFocusable = () => Array.from(modal.querySelectorAll(FOCUSABLE));
   // Focus first focusable element
   const first = getFocusable()[0];
   if (first) first.focus();
-  _modalTrapHandler = (e) => {
+  const handler = (e) => {
     if (e.key === "Escape") {
       e.preventDefault();
       const overlay = modal.closest(".moverlay") || modal;
@@ -901,16 +920,20 @@ function _installTrap(modal) {
       }
     }
   };
-  modal.addEventListener("keydown", _modalTrapHandler);
+  // Se o modal já tinha um trap instalado (reabertura sem fechar), remove antes.
+  const existing = _modalTraps.get(modal);
+  if (existing) modal.removeEventListener("keydown", existing.handler);
+  _modalTraps.set(modal, { handler, prevFocus });
+  modal.addEventListener("keydown", handler);
 }
 function _removeTrap(modal) {
-  if (_modalTrapHandler) {
-    modal.removeEventListener("keydown", _modalTrapHandler);
-    _modalTrapHandler = null;
-  }
-  if (_modalPrevFocus && typeof _modalPrevFocus.focus === "function") {
-    _modalPrevFocus.focus();
-    _modalPrevFocus = null;
+  const trap = _modalTraps.get(modal);
+  if (trap) {
+    modal.removeEventListener("keydown", trap.handler);
+    _modalTraps.delete(modal);
+    if (trap.prevFocus && typeof trap.prevFocus.focus === "function") {
+      trap.prevFocus.focus();
+    }
   }
 }
 

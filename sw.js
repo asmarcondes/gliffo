@@ -1,4 +1,8 @@
-const CACHE_NAME = 'gliffo-cache-v1';
+// __BUILD_HASH__ é substituído por scripts/build-dist.mjs por um hash do
+// conteúdo dos assets estáticos, para que cada deploy invalide o cache
+// anterior. Em dev (servido direto da raiz, fora de dist/) o placeholder
+// permanece, então o nome do cache fica fixo — aceitável fora de produção.
+const CACHE_NAME = 'gliffo-cache-__BUILD_HASH__';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
