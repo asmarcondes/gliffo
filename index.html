@@ -177,6 +177,18 @@
             <path d="M8 14h2M13 14h3M8 18h2M13 18h3" stroke-linecap="round" />
           </svg>
         </button>
+        <button
+          class="hbtn"
+          id="hbtn-challenge"
+          title="Desafiar um Amigo"
+          onclick="openChallengeModal()"
+        >
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="5" />
+            <circle cx="12" cy="12" r="1" fill="currentColor" />
+          </svg>
+        </button>
         <button class="hbtn" title="Estatísticas" onclick="openStats()">
           <svg viewBox="0 0 24 24">
             <rect x="3" y="12" width="4" height="9" rx="1" />
@@ -618,6 +630,61 @@
       </dialog>
     </div>
 
+    <!-- ══ CHALLENGE MODAL (Desafiar um Amigo) ══ -->
+    <div
+      class="moverlay"
+      id="challenge-modal"
+      aria-hidden="true"
+      onclick="handleOverlayClick(event, 'challenge-modal')"
+      onkeydown="handleOverlayKeydown(event, 'challenge-modal')"
+      tabindex="-1"
+    >
+      <dialog class="modal" open aria-labelledby="challenge-modal-title">
+        <div class="stats-modal-header">
+          <div class="modal-title" id="challenge-modal-title">
+            Desafiar um Amigo 🎯
+          </div>
+          <button
+            class="mclose"
+            onclick="closeM('challenge-modal')"
+            aria-label="Fechar"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="challenge-body">
+          <p class="challenge-intro">
+            Escolha uma palavra de 4 a 7 letras. Ela vira um glifo só seu —
+            copie o link e mande pra um amigo decodificar em até 4
+            tentativas.
+          </p>
+          <div class="challenge-word-preview" id="challenge-word-preview"></div>
+          <label for="challenge-word-input" class="sr-only">
+            Palavra do desafio
+          </label>
+          <input
+            type="text"
+            id="challenge-word-input"
+            class="challenge-word-input"
+            placeholder="SUA PALAVRA"
+            maxlength="7"
+            autocomplete="off"
+            autocapitalize="characters"
+            oninput="onChallengeWordInput()"
+          />
+          <div class="challenge-word-err" id="challenge-word-err"></div>
+          <button
+            class="dbtn"
+            id="challenge-copy-btn"
+            disabled
+            onclick="copyChallengeLink()"
+          >
+            Copiar Link do Desafio
+          </button>
+        </div>
+      </dialog>
+    </div>
+
     <!-- LEADERBOARD MODAL -->
     <div class="moverlay" id="leaderboard-modal">
       <div class="mcontent cfg-modal">
@@ -721,6 +788,34 @@
                 <div class="cfg-row-label">Modo Prática</div>
                 <div class="cfg-row-sub">
                   Palavra aleatória, sem afetar stats
+                </div>
+              </div>
+            </div>
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              stroke="currentColor"
+              stroke-width="2"
+              fill="none"
+            >
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+          <button
+            class="cfg-row"
+            type="button"
+            onclick="
+              closeM('config-modal');
+              openChallengeModal();
+            "
+          >
+            <div class="cfg-row-left">
+              <span class="cfg-row-icon">🤝</span>
+              <div>
+                <div class="cfg-row-label">Desafiar um Amigo</div>
+                <div class="cfg-row-sub">
+                  Crie um glifo com sua palavra e compartilhe
                 </div>
               </div>
             </div>
@@ -1007,6 +1102,7 @@
     <script src="js/tutorial.js" defer></script>
     <script src="js/achievements.js" defer></script>
     <script src="js/arquivo.js" defer></script>
+    <script src="js/challenge.js" defer></script>
     <script src="js/easter-eggs.js" defer></script>
     <script src="js/app.js" defer></script>
 

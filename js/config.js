@@ -623,6 +623,10 @@ let ARQUIVO_DATA = null;
 // ─── Modo Prática ────────────────────────────────
 let PRATICA_MODO = false;
 
+// ─── Modo Desafio (link 1:1 entre amigos) ────────
+let CHALLENGE_MODO = false;
+let CHALLENGE_WORD = null; // palavra do desafio que está sendo jogado (entrada via link)
+
 // ─── Animações UI ────────────────────────────────
 let _kbStaggered = false; // stagger do teclado só na primeira build
 let _kbDelegate = false; // event delegation configurada uma vez

@@ -127,6 +127,8 @@ const ACH_ICONS = {
     '<path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.7 16.3a6 6 0 0 1 0-8.6"/><path d="M16.3 7.7a6 6 0 0 1 0 8.6"/><path d="M19.1 4.9c3.9 3.9 3.9 10.3 0 14.2"/><circle cx="12" cy="12" r="2"/>',
   flask:
     '<path d="M9 3h6v7.5l4.5 7.5a1 1 0 0 1-.9 1.5H5.4a1 1 0 0 1-.9-1.5L9 10.5V3z"/><line x1="6.5" y1="14" x2="17.5" y2="14"/>',
+  target:
+    '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
 };
 
 // Definição das conquistas
@@ -266,6 +268,24 @@ const ACHIEVEMENTS = [
         name: "Pontualidade",
         icon: "rocket",
         desc: "Jogue na 1ª hora após a virada — 10 vezes",
+      },
+    ],
+  },
+  {
+    section: "Multiplayer",
+    palette: "teal",
+    items: [
+      {
+        id: "called_out",
+        name: "Desafiou um Amigo",
+        icon: "share",
+        desc: "Crie um desafio de Glifo para um amigo",
+      },
+      {
+        id: "challenge_accepted",
+        name: "Desafio Aceito",
+        icon: "target",
+        desc: "Decodifique o desafio de um amigo",
       },
     ],
   },
@@ -556,7 +576,7 @@ function queueAch(id) {
   saveAch(earned);
   
   // Sincroniza conquista recém-ganha na nuvem (fire-and-forget)
-  if (!ARQUIVO_MODO && !PRATICA_MODO) {
+  if (!ARQUIVO_MODO && !PRATICA_MODO && !CHALLENGE_MODO) {
       apiEdgeFunction("save-achievements", "POST", { achievements: [id] }).catch(() => {});
   }
   
@@ -581,6 +601,8 @@ function queueAch(id) {
     games_365: "🏛️",
     coffee_break: "☕",
     fast_break: "👟",
+    called_out: "🤝",
+    challenge_accepted: "🎯",
     comeback_kid: "⏳",
     echo: "🔀",
     weekend_warrior: "🏖️",

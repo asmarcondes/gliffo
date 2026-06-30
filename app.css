@@ -3247,6 +3247,73 @@
         background: #1e1535;
         border-color: #3d2a6a;
       }
+
+      /* ── MODO DESAFIO (Desafiar um Amigo) ── */
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .challenge-body {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .challenge-intro {
+        margin: 0;
+        font-size: 0.85rem;
+        color: var(--text2);
+        line-height: 1.5;
+      }
+      .challenge-word-preview {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1.6 / 1;
+        max-height: 160px;
+        border-radius: 12px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+      }
+      .challenge-stack {
+        position: absolute;
+        inset: 14%;
+      }
+      .challenge-word-input {
+        width: 100%;
+        padding: 12px 14px;
+        background: var(--surface2);
+        border: 1px solid var(--border2);
+        border-radius: 10px;
+        color: var(--text);
+        font-family: "DM Sans", sans-serif;
+        font-size: 1.1rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-align: center;
+        text-transform: uppercase;
+      }
+      .challenge-word-input:focus {
+        outline: none;
+        border-color: var(--amber-400);
+      }
+      .challenge-word-err {
+        min-height: 1.1em;
+        font-size: 0.78rem;
+        color: var(--wrong, #e5484d);
+        text-align: center;
+      }
+      .dbtn:disabled {
+        background: var(--surface3);
+        color: var(--text3);
+        cursor: not-allowed;
+      }
+
       .hard-badge {
         font-size: 0.55rem;
         font-weight: 700;

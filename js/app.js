@@ -188,8 +188,8 @@ function carregarStats() {
 }
 
 function atualizarStats(won, tentativas) {
-  // Não conta no modo arquivo nem prática
-  if (ARQUIVO_MODO || PRATICA_MODO) return;
+  // Não conta no modo arquivo, prática nem desafio
+  if (ARQUIVO_MODO || PRATICA_MODO || CHALLENGE_MODO) return;
   // Só atualiza uma vez por puzzle (evita duplicar se modal reabrir)
   const jaContou = localStorage.getItem("gliffoo_stats_date");
   if (jaContou === dataHoje()) return;
@@ -261,7 +261,7 @@ function salvarEstado() {
     salvarEstadoArquivo();
     return;
   }
-  if (PRATICA_MODO) return; // prática não persiste
+  if (PRATICA_MODO || CHALLENGE_MODO) return; // não persistem
   const data = {
     date: dataHoje(),
     word: WORD,
@@ -308,32 +308,35 @@ function carregarEstado() {
 function winMod() {
   salvarEstado();
   atualizarStats(true, G.attempts.length);
+  if (CHALLENGE_MODO) queueAch("challenge_accepted");
   const s = carregarStats();
   const midCard = ARQUIVO_MODO
     ? `<div class="stat-card"><div class="stat-val">📅</div><div class="stat-lbl">Arquivo #${ARQUIVO_PUZZLENUM}</div></div>`
     : PRATICA_MODO
       ? `<div class="stat-card"><div class="stat-val">🎯</div><div class="stat-lbl">Modo Prática</div></div>`
-      : `<div class="stat-card"><div class="stat-val">${s.streakAtual}<span style="font-size:1rem"> 🔥</span></div><div class="stat-lbl">Sequência</div></div>`;
+      : CHALLENGE_MODO
+        ? `<div class="stat-card"><div class="stat-val">🤝</div><div class="stat-lbl">Desafio de um Amigo</div></div>`
+        : `<div class="stat-card"><div class="stat-val">${s.streakAtual}<span style="font-size:1rem"> 🔥</span></div><div class="stat-lbl">Sequência</div></div>`;
   document.getElementById("win-stats").innerHTML = `
     <div class="stat-card"><div class="stat-val">${G.attempts.length}<span style="font-size:1rem;color:var(--text3)">/4</span></div><div class="stat-lbl">Tentativas</div></div>
     ${midCard}
     <div class="stat-card"><div class="stat-val" style="font-size:1.2rem;letter-spacing:0.1em">${_htmlEsc(WORD)}</div><div class="stat-lbl">Palavra</div></div>`;
   buildShareGrid("win-share");
   const wCB = document.getElementById("win-countdown-block");
-  const noCountdown = ARQUIVO_MODO || PRATICA_MODO;
+  const noCountdown = ARQUIVO_MODO || PRATICA_MODO || CHALLENGE_MODO;
   if (wCB) wCB.style.display = noCountdown ? "none" : "";
   if (!noCountdown) iniciarCountdown("win-countdown");
   const winDef = document.getElementById("win-def");
   if (winDef) winDef.href = `https://www.dicio.com.br/${WORD.toLowerCase()}/`;
 
   // Checar se mostra CTA de login
-  if (!ARQUIVO_MODO && !PRATICA_MODO && _shouldShowAuthCta(s.jogados)) {
+  if (!ARQUIVO_MODO && !PRATICA_MODO && !CHALLENGE_MODO && _shouldShowAuthCta(s.jogados)) {
     document.getElementById("win-auth-cta").classList.remove("hidden");
   } else {
     document.getElementById("win-auth-cta").classList.add("hidden");
   }
 
-  injectDailyStats("win-community-stats");
+  if (!CHALLENGE_MODO) injectDailyStats("win-community-stats");
   openM("win-modal");
 }
 
@@ -345,19 +348,19 @@ function loseMod() {
   if (loseDef) loseDef.href = `https://www.dicio.com.br/${WORD.toLowerCase()}/`;
   buildShareGrid("lose-share");
   const lCB = document.getElementById("lose-countdown-block");
-  const noCountdownL = ARQUIVO_MODO || PRATICA_MODO;
+  const noCountdownL = ARQUIVO_MODO || PRATICA_MODO || CHALLENGE_MODO;
   if (lCB) lCB.style.display = noCountdownL ? "none" : "";
   if (!noCountdownL) iniciarCountdown("lose-countdown");
 
   // Checar se mostra CTA de login
   const s = carregarStats();
-  if (!ARQUIVO_MODO && !PRATICA_MODO && _shouldShowAuthCta(s.jogados)) {
+  if (!ARQUIVO_MODO && !PRATICA_MODO && !CHALLENGE_MODO && _shouldShowAuthCta(s.jogados)) {
     document.getElementById("lose-auth-cta").classList.remove("hidden");
   } else {
     document.getElementById("lose-auth-cta").classList.add("hidden");
   }
 
-  injectDailyStats("lose-community-stats");
+  if (!CHALLENGE_MODO) injectDailyStats("lose-community-stats");
   openM("lose-modal");
 }
 
@@ -1349,7 +1352,11 @@ async function bootstrapGame() {
   
 
   const pParam = new URLSearchParams(location.search).get("p");
-  if (pParam) {
+  const challengeParam = new URLSearchParams(location.search).get("challenge");
+  if (challengeParam) {
+    // Link de desafio tem prioridade sobre ?p= (não fazem sentido juntos).
+    tryStartChallengeFromUrl();
+  } else if (pParam) {
     const pNum = parseInt(pParam, 10);
     const hoje = numeroPuzzle();
     history.replaceState(null, "", location.pathname);
@@ -1358,7 +1365,7 @@ async function bootstrapGame() {
     }
   }
 
-  if (WORD === "ARCO" && !ARQUIVO_MODO && !G.done) {
+  if (WORD === "ARCO" && !ARQUIVO_MODO && !CHALLENGE_MODO && !G.done) {
     queueAch("ee_arco");
     setTimeout(() => setFb("Essa é a palavra do tutorial… 👀", ""), 1400);
   }
@@ -1410,6 +1417,10 @@ function buildHeaderMeta(refDate) {
     meta.innerHTML = `
     <span class="arquivo-badge" style="background:var(--surface3)">🎯 Prática</span>
     <span class="dif-badge ${difficulty}">${label}</span>`;
+  } else if (CHALLENGE_MODO) {
+    meta.innerHTML = `
+    <span class="arquivo-badge" style="background:var(--surface3)">🎯 Desafio de um Amigo</span>
+    <span class="dif-badge">${WN} letras</span>`;
   } else {
     const pNum = numeroPuzzle();
     const specialBadge = [100, 365, 1000].includes(pNum)

@@ -15,13 +15,14 @@ function buildArquivoList() {
   if (!body) return;
   body.innerHTML = "";
 
-  if (ARQUIVO_MODO || PRATICA_MODO) {
+  if (ARQUIVO_MODO || PRATICA_MODO || CHALLENGE_MODO) {
     const btnHoje = document.createElement("button");
     btnHoje.className = "arquivo-hoje-btn";
     btnHoje.textContent = "\u2190 Voltar ao Puzzle de Hoje";
     btnHoje.onclick = () => {
       closeM("arquivo-modal");
       if (PRATICA_MODO) exitPraticaMode();
+      else if (CHALLENGE_MODO) exitChallengeMode();
       else exitArquivoMode();
     };
     body.appendChild(btnHoje);

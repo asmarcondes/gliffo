@@ -13,6 +13,7 @@ const STATIC_ASSETS = [
   '/js/tutorial.js',
   '/js/achievements.js',
   '/js/arquivo.js',
+  '/js/challenge.js',
   '/js/easter-eggs.js',
   '/js/app.js',
   '/data/dicionario.json',
