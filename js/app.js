@@ -337,6 +337,7 @@ function winMod() {
   }
 
   if (!CHALLENGE_MODO) injectDailyStats("win-community-stats");
+  refreshWinGuildStandingsButton();
   openM("win-modal");
 }
 
@@ -371,7 +372,7 @@ function _shouldShowAuthCta(jogados) {
     if (jogados < 1) return false;
     
     // Se o user já possui email ou provider vinculado, não mostra
-    const user = getSupabaseClient()?.auth?.user?.();
+    const user = getAuthUser();
     if (user && !user.is_anonymous) return false;
     
     // Checa se rejeitou recentemente (últimos 7 dias)
@@ -1309,8 +1310,10 @@ async function bootstrapGame() {
   initConfig();
   checkBetaReset();
 
-  // Auth anônimo silencioso — fire-and-forget (não bloqueia o jogo)
-  initAuth().catch(() => {});
+  // Auth anônimo silencioso — fire-and-forget (não bloqueia o jogo).
+  // Guardada para poder ser aguardada pontualmente (ex: ?guild= precisa
+  // saber se a conta já está vinculada antes de decidir mostrar o gate).
+  const authPromise = initAuth().catch(() => {});
 
   // Sincroniza dados da nuvem (merge local)
   loadStatsFromCloud().catch(() => {});
@@ -1353,9 +1356,13 @@ async function bootstrapGame() {
 
   const pParam = new URLSearchParams(location.search).get("p");
   const challengeParam = new URLSearchParams(location.search).get("challenge");
+  const guildParam = new URLSearchParams(location.search).get("guild");
   if (challengeParam) {
     // Link de desafio tem prioridade sobre ?p= (não fazem sentido juntos).
     tryStartChallengeFromUrl();
+  } else if (guildParam) {
+    await authPromise; // precisa saber se a conta já está vinculada
+    tryJoinGuildFromUrl();
   } else if (pParam) {
     const pNum = parseInt(pParam, 10);
     const hoje = numeroPuzzle();

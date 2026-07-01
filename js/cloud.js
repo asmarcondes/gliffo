@@ -70,6 +70,12 @@ function getAuthToken() {
   return _authSession?.access_token ?? null;
 }
 
+// Retorna o user da sessão atual (síncrono — supabase-js v2 não expõe mais
+// auth.user(), só getUser()/getSession() assíncronos).
+function getAuthUser() {
+  return _authSession?.user ?? null;
+}
+
 // Inicializa auth anônimo silenciosamente.
 // Se já há sessão salva no localStorage → reutiliza.
 // Se não há → cria novo usuário anônimo no Supabase.
@@ -104,21 +110,21 @@ async function initAuth() {
 // COMUNICAÇÃO COM EDGE FUNCTION (PLAYER-STATS)
 // ═══════════════════════════════════════════════
 
-async function apiEdgeFunction(endpoint, method = "POST", body = null) {
+async function apiEdgeFunction(endpoint, method = "POST", body = null, fn = "player-stats") {
   const client = getSupabaseClient();
   try {
-    const { data, error } = await client.functions.invoke(`player-stats/${endpoint}`, {
+    const { data, error } = await client.functions.invoke(`${fn}/${endpoint}`, {
       method,
       body: body ? body : undefined,
     });
-    
+
     if (error) {
       if (error instanceof Error) throw error;
       throw new Error(error.message || "Invoke Error");
     }
     return { data, error: null };
   } catch (error) {
-    console.warn(`[api] fail on /${endpoint}`, error);
+    console.warn(`[api] fail on /${fn}/${endpoint}`, error);
     return { data: null, error };
   }
 }

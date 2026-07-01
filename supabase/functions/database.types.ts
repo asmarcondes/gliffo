@@ -300,6 +300,59 @@ export type Database = {
         }
         Relationships: []
       }
+      guild_members: {
+        Row: {
+          guild_id: string
+          joined_at: string | null
+          user_id: string
+        }
+        Insert: {
+          guild_id: string
+          joined_at?: string | null
+          user_id: string
+        }
+        Update: {
+          guild_id?: string
+          joined_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_members_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guilds: {
+        Row: {
+          created_at: string | null
+          emoji: string
+          id: string
+          invite_code: string
+          name: string
+          owner_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          emoji?: string
+          id?: string
+          invite_code: string
+          name: string
+          owner_id: string
+        }
+        Update: {
+          created_at?: string | null
+          emoji?: string
+          id?: string
+          invite_code?: string
+          name?: string
+          owner_id?: string
+        }
+        Relationships: []
+      }
       user_achievements: {
         Row: {
           ach_id: string
@@ -384,6 +437,7 @@ export type Database = {
     }
     Functions: {
       compute_streak: { Args: { p_user_id: string }; Returns: number }
+      is_guild_member: { Args: { p_guild_id: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

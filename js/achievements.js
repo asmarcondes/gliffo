@@ -287,6 +287,18 @@ const ACHIEVEMENTS = [
         icon: "target",
         desc: "Decodifique o desafio de um amigo",
       },
+      {
+        id: "guild_founder",
+        name: "Fundador de Guild",
+        icon: "crown",
+        desc: "Crie uma Glyph Guild",
+      },
+      {
+        id: "join_me",
+        name: "Join Me",
+        icon: "share",
+        desc: "Entre em uma Guild com um código de convite",
+      },
     ],
   },
   {
@@ -603,6 +615,8 @@ function queueAch(id) {
     fast_break: "👟",
     called_out: "🤝",
     challenge_accepted: "🎯",
+    guild_founder: "👑",
+    join_me: "🔗",
     comeback_kid: "⏳",
     echo: "🔀",
     weekend_warrior: "🏖️",

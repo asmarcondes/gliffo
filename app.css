@@ -3314,6 +3314,191 @@
         cursor: not-allowed;
       }
 
+      /* ── GLYPH GUILDS ── */
+      .guild-section-label {
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text3);
+        margin-bottom: 8px;
+      }
+      .guilds-loading,
+      .guilds-empty {
+        padding: 20px 12px;
+        text-align: center;
+        color: var(--text3);
+        font-size: 0.85rem;
+      }
+      .guild-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 10px 12px;
+        margin-bottom: 8px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        cursor: pointer;
+        text-align: left;
+        font-family: inherit;
+        color: var(--text);
+        transition: background 0.15s;
+      }
+      .guild-row:hover {
+        background: var(--surface3);
+      }
+      .guild-row-emoji {
+        font-size: 1.3rem;
+        flex-shrink: 0;
+      }
+      .guild-row-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      .guild-row-name {
+        font-weight: 700;
+        font-size: 0.9rem;
+      }
+      .guild-row-sub {
+        font-size: 0.75rem;
+        color: var(--text3);
+      }
+
+      .guild-invite-box {
+        background: var(--surface2);
+        border: 1px dashed var(--border2);
+        border-radius: 10px;
+        padding: 12px;
+        margin-bottom: 18px;
+      }
+      .guild-invite-code-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 4px;
+      }
+      .guild-invite-code {
+        font-family: "DM Sans", sans-serif;
+        font-weight: 700;
+        font-size: 1.05rem;
+        letter-spacing: 0.14em;
+        color: var(--amber-400);
+      }
+
+      .guild-scoring-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+      .guild-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        font-size: 0.72rem;
+        color: var(--text2);
+      }
+
+      .guild-standings {
+        margin-bottom: 18px;
+      }
+      .guild-standing-row {
+        display: grid;
+        grid-template-columns: 24px 1fr auto;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 8px;
+      }
+      .guild-standing-row.is-me {
+        background: rgba(245, 166, 35, 0.1);
+        border: 1px solid rgba(245, 166, 35, 0.25);
+      }
+      .guild-standing-rank {
+        font-weight: 700;
+        color: var(--text3);
+        text-align: center;
+      }
+      .guild-standing-name {
+        font-size: 0.85rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .guild-standing-pts {
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: var(--amber-400);
+      }
+
+      .guild-results {
+        margin-bottom: 12px;
+      }
+      .guild-result-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 10px;
+      }
+      .guild-result-emoji {
+        font-size: 1.05rem;
+        flex-shrink: 0;
+      }
+      .guild-result-cat {
+        font-weight: 700;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text3);
+        min-width: 62px;
+      }
+      .guild-result-name {
+        font-size: 0.85rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .guild-not-played {
+        margin-bottom: 18px;
+      }
+
+      .guild-rename-row {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .guild-standings-btn {
+        position: absolute;
+        top: 14px;
+        right: 52px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border2);
+        background: var(--surface2);
+        color: var(--amber-400);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.75rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .guild-standings-btn:hover {
+        background: var(--surface3);
+      }
+      .guild-standings-btn.hidden {
+        display: none;
+      }
+
       .hard-badge {
         font-size: 0.55rem;
         font-weight: 700;
