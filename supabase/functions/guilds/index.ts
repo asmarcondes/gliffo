@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.110.0";
 import { Database } from "../database.types.ts";
 import {
   createGuildSchema,
@@ -155,7 +155,10 @@ serve(async (req) => {
       const { data: { user } } = await createClient(
         supabaseUrl,
         Deno.env.get("SUPABASE_ANON_KEY") || "",
-        { global: { headers: { Authorization: authHeader } } },
+        {
+          global: { headers: { Authorization: authHeader } },
+          auth: { persistSession: false, autoRefreshToken: false },
+        },
       ).auth.getUser();
       return user;
     };
@@ -463,7 +466,7 @@ serve(async (req) => {
       }
 
       if (rename && (rename.name || rename.emoji)) {
-        const update: Record<string, string> = {};
+        const update: { name?: string; emoji?: string } = {};
         if (rename.name) update.name = rename.name;
         if (rename.emoji) update.emoji = rename.emoji;
         const { error } = await supabaseAdmin.from("guilds").update(update).eq("id", guild_id);

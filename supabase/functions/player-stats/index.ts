@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.110.0";
 import { Database } from "../database.types.ts";
 import { saveAchievementsSchema, saveResultSchema } from "./schema.ts";
 
@@ -94,12 +94,18 @@ serve(async (req) => {
     const pathname = url.pathname.split("/").pop();
 
     // Helper: Tenta buscar usuário ativo. Usado em rotas estritas.
+    // persistSession/autoRefreshToken: false — sem isso, getUser() falha
+    // com "Auth session missing!" nesse runtime serverless mesmo com um
+    // JWT válido no header Authorization.
     const requireUser = async () => {
       if (!authHeader) return null;
       const { data: { user } } = await createClient(
         supabaseUrl,
         Deno.env.get("SUPABASE_ANON_KEY") || "",
-        { global: { headers: { Authorization: authHeader } } }
+        {
+          global: { headers: { Authorization: authHeader } },
+          auth: { persistSession: false, autoRefreshToken: false },
+        },
       ).auth.getUser();
       return user;
     };
