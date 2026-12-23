@@ -1,0 +1,18 @@
+{
+  "projectId": "bd18e59e-6e8c-4ccd-9c97-f2766adfadbd",
+  "shape": "package",
+  "pkg": "gliffo-design-system",
+  "globalName": "GliffoDS",
+  "srcDir": "components",
+  "cssEntry": "ds-bundle-styles.css",
+  "readmeHeader": ".design-sync/conventions.md",
+  "overrides": {
+    "Modal": { "cardMode": "single", "viewport": "560x560", "primaryStory": "WinModal" },
+    "AuthCTA": { "cardMode": "column" },
+    "ConfigRow": { "cardMode": "column" },
+    "Keyboard": { "cardMode": "column" },
+    "LetterBoxes": { "cardMode": "column" },
+    "PassportCard": { "cardMode": "column" },
+    "StatGrid": { "cardMode": "column" }
+  }
+}
